@@ -11,6 +11,20 @@ The app splits data between two databases based on what each does best:
 - **Cross-Database Sync**: Creating, updating, or deleting a user updates both Oracle and Neo4j. If Neo4j fails while creating a user, the app rolls back the Oracle record so both databases stay in sync.
 - **Sessions & Cart**: Users sign in by selecting an account (passwordless, matching the schema) or logging in as an admin with a PBKDF2-SHA256 hashed password. Sessions live in memory via an `HttpOnly` cookie, and the shopping cart stays in memory until checkout commits in Oracle.
 
+## Screenshots
+
+### Matchmaking & Player Hub
+![Matchmaking Dashboard](assets/01_matchmaking_dashboard.png)
+
+### Store & Regional Catalog
+![Store](assets/02_store.png)
+
+### Community Feed
+![Community Feed](assets/03_community_feed.png)
+
+### Admin Panel (Users & Licenses)
+![Admin Licenses](assets/04_admin_licenses.png)
+
 ## Architecture
 
 ```text
@@ -45,44 +59,49 @@ FastAPI Backend (app/main.py)
 ```text
 meimei_app/
 ├── app/
-│   ├── __init__.py               # Application package marker
-│   ├── main.py                   # FastAPI app factory, lifespan, static mount, error handlers
-│   ├── config.py                 # .env loader and Settings configuration
-│   ├── models.py                 # Pydantic input schemas for users, cart, checkout, social
-│   ├── security.py               # PBKDF2-SHA256 password hashing and in-memory SessionStore
 │   ├── api/
 │   │   ├── __init__.py           # Exports api_router
-│   │   ├── routes.py             # Combines all /api sub-routers
-│   │   ├── deps.py               # ok() response helper, get_session(), get_admin()
-│   │   ├── system.py             # /api/health endpoint
-│   │   ├── users.py              # /api/users, /api/catalogs/geo, /api/session*, /api/profile
+│   │   ├── admin.py              # /api/admin/* (login, refunds, catalog, promos, licenses, Oracle browser)
 │   │   ├── commerce.py           # /api/store, /api/cart*, /api/checkout, /api/wallet/topup, /api/orders, /api/refunds, /api/library, /api/inventory
 │   │   ├── community.py          # /api/wallet, /api/games, /api/queue, /api/players, /api/friends*, /api/invitations*, /api/clans*, /api/messages, /api/feed*, /api/progress
-│   │   └── admin.py              # /api/admin/* (login, refunds, catalog, promos, licenses, Oracle browser)
+│   │   ├── deps.py               # ok() response helper, get_session(), get_admin()
+│   │   ├── routes.py             # Combines all /api sub-routers
+│   │   ├── system.py             # /api/health endpoint
+│   │   └── users.py              # /api/users, /api/catalogs/geo, /api/session*, /api/profile
 │   ├── repositories/
 │   │   ├── __init__.py           # Exports OracleRepository and Neo4jRepository
-│   │   ├── oracle.py             # Oracle SQL queries and transactions (users, catalog, wallet, refunds, market, inspector)
-│   │   ├── purchases.py          # Transactional checkout (FOR UPDATE lock, order/payment/license/wallet writes)
 │   │   ├── cart.py               # Thread-safe in-memory ShoppingCart validated against live Oracle prices
-│   │   └── neo4j.py              # Neo4j Cypher queries (matchmaking, friends, clans, chat, feed, progress)
+│   │   ├── neo4j.py              # Neo4j Cypher queries (matchmaking, friends, clans, chat, feed, progress)
+│   │   ├── oracle.py             # Oracle SQL queries and transactions (users, catalog, wallet, refunds, market, inspector)
+│   │   └── purchases.py          # Transactional checkout (FOR UPDATE lock, order/payment/license/wallet writes)
 │   ├── static/js/
 │   │   ├── api.js                # fetch() wrapper for /api/* calls
-│   │   ├── ui.js                 # DOM helpers, currency formatting, toast notifications, modal dialog
-│   │   └── app.js                # Frontend state, routing, views, and user interactions
-│   └── templates/
-│       └── index.html            # Single-page HTML shell (embedded styles + module entrypoint)
+│   │   ├── app.js                # Frontend state, routing, views, and user interactions
+│   │   └── ui.js                 # DOM helpers, currency formatting, toast notifications, modal dialog
+│   ├── templates/
+│   │   └── index.html            # Single-page HTML shell (embedded styles + module entrypoint)
+│   ├── __init__.py               # Application package marker
+│   ├── config.py                 # .env loader and Settings configuration
+│   ├── main.py                   # FastAPI app factory, lifespan, static mount, error handlers
+│   ├── models.py                 # Pydantic input schemas for users, cart, checkout, social
+│   └── security.py               # PBKDF2-SHA256 password hashing and in-memory SessionStore
+├── assets/
+│   ├── 01_matchmaking_dashboard.png
+│   ├── 02_store.png
+│   ├── 03_community_feed.png
+│   └── 04_admin_licenses.png
 ├── database/
-│   ├── oracle/
-│   │   ├── init.sql              # Oracle DDL, sequences, analytical views (v_*), and initial data
-│   │   └── ORACLE.md             # Oracle schema & setup reference
-│   └── neo4j/
-│       ├── init.cypher           # Neo4j node constraints and initial graph seed
-│       └── NEO4J.md              # Neo4j graph model & setup reference
+│   ├── neo4j/
+│   │   ├── init.cypher           # Neo4j node constraints and initial graph seed
+│   │   └── NEO4J.md              # Neo4j graph model & setup reference
+│   └── oracle/
+│       ├── init.sql              # Oracle DDL, sequences, analytical views (v_*), and initial data
+│       └── ORACLE.md             # Oracle schema & setup reference
 ├── docs/
-│   ├── ML.pdf                    # Logical relational model
-│   ├── MF.pdf                    # Physical relational model
 │   ├── DiagramaNeo4J.pdf         # Neo4j graph diagram
-│   └── Matrices_Seguridad.pdf    # Role-based Oracle security matrices
+│   ├── Matrices_Seguridad.pdf    # Role-based Oracle security matrices
+│   ├── MF.pdf                    # Physical relational model
+│   └── ML.pdf                    # Logical relational model
 ├── tests/
 │   ├── __init__.py               # Test package marker
 │   ├── test_api.py               # End-to-end API tests with in-memory FakeOracle and FakeNeo4j
@@ -91,9 +110,9 @@ meimei_app/
 │   └── hash_admin_password.py    # CLI helper to generate ADMIN_PASSWORD_HASH
 ├── .env.example                  # Environment variable template (11 settings)
 ├── .gitignore                    # Ignores .env, Python caches, virtualenvs, and local IDE files
-├── requirements.txt              # Runtime dependencies (fastapi, uvicorn, pydantic, oracledb, neo4j)
+├── README.md                     # Project overview and setup guide
 ├── requirements-dev.txt          # Development/test dependencies (httpx, pytest)
-└── README.md                     # Project overview and setup guide
+└── requirements.txt              # Runtime dependencies (fastapi, uvicorn, pydantic, oracledb, neo4j)
 ```
 
 ## Database Setup
