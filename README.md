@@ -1,4 +1,4 @@
-# meimei_app
+# MeiMei App
 
 Dual-database gaming store, wallet, and social matchmaking web app built with **FastAPI**, **Oracle**, **Neo4j**, and plain **JavaScript (ES modules)** (with a Spanish user interface).
 
@@ -143,7 +143,7 @@ Copy-Item .env.example .env
 3. Generate `ADMIN_PASSWORD_HASH` and paste it into `.env`:
 
 ```powershell
-python tools\hash_admin_password.py
+python tools/hash_admin_password.py
 ```
 
 4. Start the server:
@@ -177,6 +177,7 @@ Developed as the final project for the *Database Design & Programming* course (F
 - **Marlon Sebastian Molina Rodríguez** ([@Setzedich](https://github.com/Setzedich))
 - **Luis Gabriel Buendía Cortés**
 - **Javier Eduardo Nava Trejo**
+
 ## Usage & Rights
 
 **All Rights Reserved.** This repository is published for portfolio and reference purposes only. You may inspect it as a guide, but copying, redistributing, or submitting this code as your own work is not permitted without explicit permission.
